@@ -14,10 +14,11 @@
   --lo-2: #030304;    /* outer dark edge */
   --text: #e6e3dc;
   --muted: #9b9890;
-  --title-a: #2a3340;
-  --title-b: #4b5b70;
-  --title-off-a: #3a3c41;
-  --title-off-b: #55585e;
+  --button: #2b2d31;   /* raised controls: buttons, taskbar, caption buttons */
+  --dither: #34363b;   /* second colour of the pressed-taskbar checkerboard */
+  --title: #3e4a5a;
+  --title-off: #33363c;
+  --title-off-text: #9b9890;
   --select: #46566b;
   --accent: #f2a83b;
   --link: #8fb8ff;
@@ -67,12 +68,13 @@ code { font-family: var(--mono); font-size: 12px; background: var(--well); paddi
 }
 .window.max { inset: 0 !important; width: auto !important; height: auto !important; max-height: none; max-width: none; box-shadow: var(--raised); }
 .window[hidden] { display: none; }
-.titlebar { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 3px 0 5px; background: linear-gradient(90deg, var(--title-off-a), var(--title-off-b)); color: #b9b7b1; font-weight: 600; user-select: none; touch-action: none; }
-.window.active .titlebar { background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: #fff; }
+.titlebar { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 3px 0 5px; background: var(--title-off); color: var(--title-off-text); font-weight: 600; user-select: none; touch-action: none; }
+.window.active .titlebar { background: var(--title); color: #fff; }
 .titlebar svg { width: 16px; height: 16px; flex: none; }
 .titlebar .title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.titlebar button { width: 20px; height: 18px; padding: 0; border: 0; background: var(--face); box-shadow: var(--raised); color: var(--text); font: 700 11px/1 var(--mono); cursor: pointer; }
-.titlebar button:active { box-shadow: var(--sunken); }
+/* KDE "MS Windows 9x" style: one-pixel bevels on the caption buttons. */
+.titlebar button { width: 22px; height: 20px; padding: 0; border: 0; background: var(--button); box-shadow: inset 1px 1px var(--hi), inset -1px -1px var(--lo-2); color: var(--text); font: 700 11px/1 var(--mono); cursor: pointer; }
+.titlebar button:active { box-shadow: inset 1px 1px var(--lo-2), inset -1px -1px var(--hi); }
 .titlebar button.close { margin-left: 2px; }
 .window-body { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 3px; }
 
@@ -90,7 +92,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--well); paddi
 .let { fill: var(--capsule-letters); }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.btn { display: inline-block; min-width: 88px; padding: 6px 14px; background: var(--face); box-shadow: var(--raised); color: var(--text); text-align: center; text-decoration: none; }
+.btn { display: inline-block; min-width: 88px; padding: 6px 14px; background: var(--button); box-shadow: var(--raised); color: var(--text); text-align: center; text-decoration: none; }
 .btn:active { box-shadow: var(--sunken); padding: 7px 13px 5px 15px; }
 .btn.default { outline: 1px solid var(--lo-2); outline-offset: 0; box-shadow: var(--raised), inset 0 0 0 3px transparent; }
 .btn.default::after { content: ' →'; color: var(--accent); }
@@ -106,7 +108,7 @@ fieldset li::marker { color: var(--accent); }
 .statusbar span:first-child { flex: 2; }
 
 .explorer table { width: 100%; border-collapse: collapse; }
-.explorer th { text-align: left; font-weight: 400; padding: 2px 8px; background: var(--face); box-shadow: var(--raised); }
+.explorer th { text-align: left; font-weight: 400; padding: 2px 8px; background: var(--button); box-shadow: var(--raised); }
 .explorer td { padding: 6px 8px; vertical-align: top; color: var(--muted); }
 .explorer td:first-child a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .explorer td:first-child a:hover, .explorer td:first-child a:focus { background: var(--select); outline: 1px dotted #fff; }
@@ -114,24 +116,21 @@ fieldset li::marker { color: var(--accent); }
 
 /* Taskbar */
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--taskbar); display: flex; align-items: center; gap: 6px; padding: 4px 4px 3px; background: var(--face); box-shadow: inset 0 1px var(--hi-2), inset 0 2px var(--hi); z-index: 100000; }
-.start { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px 0 6px; border: 0; background: var(--face); box-shadow: var(--raised); cursor: pointer; }
+.start { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px 0 6px; border: 0; background: var(--button); box-shadow: var(--raised); cursor: pointer; }
 .start[aria-expanded='true'] { box-shadow: var(--sunken); }
 .start svg { width: 30px; height: 20px; }
 .start b { font-weight: 600; }
 .tasks { flex: 1; display: flex; gap: 4px; min-width: 0; height: 100%; }
-.task { display: flex; align-items: center; gap: 6px; width: 170px; min-width: 0; padding: 0 8px; border: 0; background: var(--face); box-shadow: var(--raised); cursor: pointer; text-align: left; }
+.task { display: flex; align-items: center; gap: 6px; width: 170px; min-width: 0; padding: 0 8px; border: 0; background: var(--button); box-shadow: var(--raised); cursor: pointer; text-align: left; }
 .task svg { width: 16px; height: 16px; flex: none; }
 .task span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.task.active { box-shadow: var(--sunken); background: repeating-conic-gradient(var(--face) 0 25%, #34363b 0 50%) 0 0 / 2px 2px; font-weight: 600; }
+.task.active { box-shadow: var(--sunken); background: repeating-conic-gradient(var(--button) 0 25%, var(--dither) 0 50%) 0 0 / 2px 2px; font-weight: 600; }
 .tray { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px; box-shadow: inset -1px -1px var(--hi-2), inset 1px 1px var(--lo-2); font-variant-numeric: tabular-nums; }
 .tray svg { width: 16px; height: 16px; display: block; }
 
 /* Start menu */
 .startmenu { position: fixed; left: 4px; bottom: calc(var(--taskbar) - 2px); display: flex; min-width: 230px; padding: 3px; background: var(--face); box-shadow: var(--raised), 6px 8px 0 rgba(0, 0, 0, 0.35); z-index: 100001; }
 .startmenu[hidden] { display: none; }
-.startmenu-band { width: 28px; background: linear-gradient(0deg, var(--title-a), #1a1b1e); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
-.startmenu-band span { writing-mode: vertical-rl; transform: rotate(180deg); font: 800 20px/1 'Roboto Slab', Georgia, serif; color: #8e96a8; }
-.startmenu-band b { color: var(--accent); }
 .startmenu ul { list-style: none; margin: 0; padding: 0; flex: 1; }
 .startmenu li > * { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 16px 6px 8px; border: 0; background: none; color: var(--text); text-decoration: none; text-align: left; cursor: pointer; }
 .startmenu li > *:hover, .startmenu li > *:focus { background: var(--select); color: #fff; outline: 0; }
@@ -159,3 +158,10 @@ fieldset li::marker { color: var(--accent); }
   .watermark { right: 16px; bottom: 16px; font-size: 40px; }
   .watermark svg { width: 94px; height: 62px; }
 }
+
+/* Start menu header */
+.startmenu-main { display: flex; flex-direction: column; flex: 1; }
+.startmenu-head { padding: 12px 14px 10px; margin-bottom: 3px; background: var(--title); }
+.startmenu .startmenu-head svg { width: auto; height: 1.408em; aspect-ratio: 314 / 206; vertical-align: -0.424em; }
+.startmenu-head .wordmark { font-size: 20px; }
+.startmenu-head small { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.7); font-size: 11.5px; }
