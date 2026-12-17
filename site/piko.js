@@ -1,4 +1,4 @@
-// Piko, the desktop dog. Wanders along the bottom of the desktop, naps, and woofs when petted.
+// Piko, the desktop dog (piko.exe). Wanders along the bottom of the desktop, naps, and woofs when petted.
 // The sprite is plain text: . clear  # black  % dark grey  + light grey  o white.
 // Frames are made from it at runtime (tail wag, steps, blink, panting) and get a white sticker outline.
 'use strict';
@@ -205,43 +205,101 @@
   }
 
   // --- On the desktop ---------------------------------------------------------------------------
+  // Piko is a program: piko.exe (desktop icon or Start menu) launches him, his tray icon sends him home.
+  // app.js announces launches with a 'run' event on document, detail = 'piko'.
 
   const desktop = document.getElementById('desktop');
-  if (!desktop) return;
+  const tray = document.querySelector('.tray');
+  if (!desktop || !tray) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-  const el = document.createElement('div');
-  el.className = 'piko';
-  const canvas = document.createElement('canvas');
-  canvas.width = FW;
-  canvas.height = FH;
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Piko the dog');
-  canvas.title = 'Piko';
-  const ctx = canvas.getContext('2d');
-  const bubble = document.createElement('div');
-  bubble.className = 'piko-say';
-  bubble.hidden = true;
-  el.append(bubble, canvas);
-  desktop.append(el);
-
-  const pet = {
-    x: 0, y: 0,           // left edge, height above the floor (px)
-    vy: 0,
-    face: -1,             // -1 looks left (as drawn), 1 looks right
-    state: 'idle',
-    until: 0,             // when the current state ends (ms)
-    target: 0,
-    t: 0,                 // animation clock (s)
-    blinkAt: 0,
-    nextBlink: 0,
-    zzz: 0,
-  };
-
-  const floorW = () => desktop.clientWidth;
-  const clampX = (x) => Math.max(0, Math.min(x, floorW() - FW));
   const rand = (a, b) => a + Math.random() * (b - a);
   const now = () => performance.now();
+  const floorW = () => desktop.clientWidth;
+  const clampX = (x) => Math.max(0, Math.min(x, floorW() - FW));
+
+  let el, canvas, ctx, bubble, trayBtn;
+  let pet = null; // null while Piko isn't running
+
+  function launch() {
+    if (pet) {
+      // Already out: he comes back if he was leaving, and says hello.
+      pet.leaving = false;
+      say('Woof!');
+      if (pet.state === 'walk' || pet.state === 'sleep') setState('idle', rand(1500, 3000));
+      return;
+    }
+    el = document.createElement('div');
+    el.className = 'piko';
+    canvas = document.createElement('canvas');
+    canvas.width = FW;
+    canvas.height = FH;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Piko the dog');
+    canvas.title = 'Piko';
+    ctx = canvas.getContext('2d');
+    bubble = document.createElement('div');
+    bubble.className = 'piko-say';
+    bubble.hidden = true;
+    el.append(bubble, canvas);
+    desktop.append(el);
+    handlers();
+
+    trayBtn = document.createElement('button');
+    trayBtn.type = 'button';
+    trayBtn.className = 'tray-piko';
+    trayBtn.title = 'piko.exe: click to send Piko home';
+    trayBtn.setAttribute('aria-label', 'Send Piko home');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-piko');
+    svg.append(use);
+    trayBtn.append(svg);
+    trayBtn.addEventListener('click', leave);
+    tray.prepend(trayBtn);
+
+    pet = {
+      x: 0, y: 0,           // left edge, height above the floor (px)
+      vy: 0,
+      face: -1,             // -1 looks left (as drawn), 1 looks right
+      state: 'idle',
+      until: 0,             // when the current state ends (ms)
+      target: 0,
+      t: 0,                 // animation clock (s)
+      blinkAt: 0,
+      nextBlink: 0,
+      zzz: 0,
+      leaving: false,
+      shown: '',
+    };
+    // Trot in from the right edge (or just be there, for reduced motion).
+    if (still.matches) {
+      pet.x = clampX(floorW() - FW - 40);
+      setState('idle', 8000);
+      say('Woof!');
+    } else {
+      pet.x = floorW();
+      pet.target = clampX(floorW() * rand(0.55, 0.8));
+      setState('walk');
+    }
+    last = now();
+    requestAnimationFrame(tick);
+  }
+
+  function leave() {
+    if (!pet) return;
+    if (still.matches) return quit();
+    pet.leaving = true;
+    say('Bye!', 1200);
+    if (pet.state !== 'held' && pet.state !== 'fall') next();
+  }
+
+  function quit() {
+    clearTimeout(say.timer);
+    el.remove();
+    trayBtn.remove();
+    pet = null;
+  }
 
   function setState(state, ms) {
     pet.state = state;
@@ -265,6 +323,12 @@
 
   // What to do next, once a state runs out.
   function next() {
+    if (pet.leaving) {
+      // Off the right edge, the way he came in.
+      pet.target = floorW() + 10;
+      pet.face = 1;
+      return setState('walk');
+    }
     if (still.matches) return setState('idle', 8000);
     const r = Math.random();
     if (pet.state === 'walk' || pet.state === 'happy' || pet.state === 'land') {
@@ -299,55 +363,62 @@
 
   // --- Petting and dragging ---------------------------------------------------------------------
 
-  let grab = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    canvas.setPointerCapture(e.pointerId);
-    grab = { px: e.clientX, py: e.clientY, x: pet.x, y: pet.y, moved: false };
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!grab) return;
-    const dx = e.clientX - grab.px, dy = e.clientY - grab.py;
-    if (!grab.moved && Math.hypot(dx, dy) < 5) return;
-    if (!grab.moved) { grab.moved = true; setState('held'); say('!', 700); }
-    pet.x = clampX(grab.x + dx);
-    pet.y = Math.max(0, Math.min(grab.y - dy, desktop.clientHeight - FH));
-  });
-  const release = () => {
-    if (!grab) return;
-    const moved = grab.moved;
-    grab = null;
-    if (moved) { pet.vy = 0; if (pet.y > 0) setState('fall'); else setState('land', 500); return; }
-    // A click is a pat.
-    const waking = pet.state === 'sleep';
-    say(waking ? '…woof?' : ['Woof!', 'Woof woof!', 'Arf!', '♥'][Math.floor(Math.random() * 4)]);
-    if (still.matches) return setState('pant', 2500);
-    setState('happy', 900);
-    if (pet.y === 0) pet.vy = 260;
-  };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  function handlers() {
+    let grab = null;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      grab = { px: e.clientX, py: e.clientY, x: pet.x, y: pet.y, moved: false };
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!grab) return;
+      const dx = e.clientX - grab.px, dy = e.clientY - grab.py;
+      if (!grab.moved && Math.hypot(dx, dy) < 5) return;
+      if (!grab.moved) { grab.moved = true; setState('held'); say('!', 700); }
+      pet.x = clampX(grab.x + dx);
+      pet.y = Math.max(0, Math.min(grab.y - dy, desktop.clientHeight - FH));
+    });
+    const release = () => {
+      if (!grab || !pet) return;
+      const moved = grab.moved;
+      grab = null;
+      if (moved) { pet.vy = 0; if (pet.y > 0) setState('fall'); else setState('land', 500); return; }
+      // A click is a pat.
+      if (pet.leaving) return say('Bye!', 1200);
+      const waking = pet.state === 'sleep';
+      say(waking ? '…woof?' : ['Woof!', 'Woof woof!', 'Arf!', '♥'][Math.floor(Math.random() * 4)]);
+      if (still.matches) return setState('pant', 2500);
+      setState('happy', 900);
+      if (pet.y === 0) pet.vy = 260;
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+  }
 
   // --- Main loop --------------------------------------------------------------------------------
 
-  let last = now();
-  let shown = '';
+  let last = 0;
   function tick(ms) {
-    const dt = Math.min((ms - last) / 1000, 0.1);
+    if (!pet) return;
+    const dt = Math.min(Math.max(ms - last, 0) / 1000, 0.1);
     last = ms;
     pet.t += dt;
 
     if (pet.state === 'walk') {
       const dir = Math.sign(pet.target - pet.x);
-      pet.x += dir * 42 * dt;
-      if (Math.sign(pet.target - pet.x) !== dir) { pet.x = pet.target; next(); }
+      pet.x += dir * (pet.leaving ? 90 : 42) * dt;
+      if (Math.sign(pet.target - pet.x) !== dir) {
+        pet.x = pet.target;
+        if (pet.leaving) return quit();
+        next();
+      }
     } else if (pet.state !== 'held' && (pet.y > 0 || pet.vy > 0)) {
       pet.vy -= 1400 * dt;
       pet.y = Math.max(0, pet.y + pet.vy * dt);
       if (pet.y === 0) {
         pet.vy = 0;
-        if (pet.state === 'fall') { setState('land', 500); say('Oof.', 900); }
+        if (pet.state === 'fall') { setState('land', 500); say(pet.leaving ? 'Bye!' : 'Oof.', 900); }
       }
     } else if (ms > pet.until) next();
 
@@ -365,16 +436,16 @@
 
     const opts = look();
     const key = JSON.stringify(opts);
-    if (key !== shown) { ctx.putImageData(frame(opts), 0, 0); shown = key; }
+    if (key !== pet.shown) { ctx.putImageData(frame(opts), 0, 0); pet.shown = key; }
     el.style.transform = `translate(${Math.round(pet.x)}px, ${-Math.round(pet.y)}px)`;
     el.classList.toggle('right', pet.face === 1);
     requestAnimationFrame(tick);
   }
 
-  // Trot in from the right edge on load (or just be there, for reduced motion).
-  pet.x = still.matches ? clampX(floorW() - FW - 40) : floorW();
-  if (still.matches) setState('idle', 8000);
-  else { pet.face = -1; pet.target = clampX(floorW() * rand(0.55, 0.8)); setState('walk'); }
-  addEventListener('resize', () => { pet.x = clampX(pet.x); if (pet.state === 'walk') pet.target = clampX(pet.target); });
-  requestAnimationFrame(tick);
+  document.addEventListener('run', (e) => { if (e.detail === 'piko') launch(); });
+  addEventListener('resize', () => {
+    if (!pet) return;
+    pet.x = clampX(pet.x);
+    if (pet.state === 'walk' && !pet.leaving) pet.target = clampX(pet.target);
+  });
 })();

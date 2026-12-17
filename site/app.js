@@ -39,7 +39,11 @@ function open(id) {
     return;
   }
   const tpl = document.getElementById('w-' + id);
-  if (!tpl) return;
+  if (!tpl) {
+    // Not a window: a program like piko.exe, which listens for its own launch.
+    document.dispatchEvent(new CustomEvent('run', { detail: id }));
+    return;
+  }
   const { title, icon, w, h } = tpl.dataset;
 
   const el = document.createElement('section');

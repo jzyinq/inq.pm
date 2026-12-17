@@ -166,7 +166,8 @@ fieldset li::marker { color: var(--accent); }
 .startmenu-head .wordmark { font-size: 20px; }
 .startmenu-head small { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.7); font-size: 11.5px; }
 
-/* Piko, the desktop dog (piko.js). Sits on the taskbar's edge, above windows. */
+/* Piko, the desktop dog (piko.js, launched by piko.exe). Sits on the taskbar's edge, above windows. */
+.tray-piko { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
 .piko { position: absolute; left: 0; bottom: 0; z-index: 9000; touch-action: none; user-select: none; }
 .piko canvas { display: block; image-rendering: pixelated; cursor: grab; }
 .piko canvas:active { cursor: grabbing; }
