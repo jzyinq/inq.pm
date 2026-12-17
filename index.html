@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>inq.pm — small, sharp tools</title>
+  <meta name="description" content="Projects by jzyinq: croppInq (local photo cropping), msgInq (end-to-end encrypted, account-free group chat), rofInq (window switcher and launcher for Linux) and more.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <meta property="og:title" content="inq.pm">
+  <meta property="og:description" content="Small, sharp tools by jzyinq.">
+  <meta property="og:url" content="https://inq.pm/">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Pixel icons. 32×32 grid, drawn with crisp edges so they stay sharp at 1× and 2×. -->
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-capsule" viewBox="-4 -4 314 206">
+        <path class="cap" d="M95 0H211A95 95 0 0 1 256.36 178.47L233.5 195.5L222 190H95A95 95 0 1 1 95 0Z"/>
+        <g class="let">
+          <path d="M85.71 140H41V126.5L52 124.29V51.79L41 49.57V36H85.71V49.57L74.79 51.79V124.29L85.71 126.5Z"/>
+          <path d="M132.29 140H92.43V126.5L102 124.29V78.5L91.07 76.29V62.71H123.43L124.36 73.64Q128.21 67.79 133.86 64.54Q139.5 61.29 146.71 61.29Q157.86 61.29 164.29 68.64Q170.71 76 170.71 91.86V124.29L180.21 126.5V140H139.57V126.5L147.79 124.29V91.86Q147.79 84.86 144.96 81.89Q142.14 78.93 136.79 78.93Q132.79 78.93 129.82 80.54Q126.86 82.14 124.86 85.14V124.29L132.29 126.5Z"/>
+          <path d="M256.36 178.47L233.5 195.5L233.5 132.86Q230.14 137.21 225.68 139.36Q221.21 141.5 215.14 141.5Q205.86 141.5 199.21 136.75Q192.57 132 189.07 123.36Q185.57 114.71 185.57 103.29V101.79Q185.57 89.64 189.07 80.54Q192.57 71.43 199.18 66.36Q205.79 61.29 215 61.29Q221.86 61.29 226.61 64.18Q231.36 67.07 234.79 72.21L236.57 62.71H256.36V178.47ZM222 124.07Q225.71 124.07 228.68 122.64Q231.64 121.21 233.5 118.29V85.29Q231.64 82.14 228.75 80.46Q225.86 78.79 222.14 78.79Q217.21 78.79 214.18 81.68Q211.14 84.57 209.79 89.71Q208.43 94.86 208.43 101.79V103.29Q208.43 113 211.46 118.54Q214.5 124.07 222 124.07Z"/>
+        </g>
+      </symbol>
+
+      <symbol id="i-cropp" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <rect x="2" y="7" width="28" height="19" fill="#0a0b0c"/>
+        <rect x="3" y="8" width="26" height="17" fill="#2f5d8f"/>
+        <rect x="3" y="8" width="26" height="5" fill="#26497a"/>
+        <path d="M3 25V21h3v-2h3v-2h3v2h2v-3h3v-2h3v3h2v2h3v2h4v4z" fill="#2c5a3b"/>
+        <rect x="21" y="10" width="3" height="3" fill="#f2a83b"/>
+        <rect x="3" y="8" width="5" height="17" fill="#000" opacity=".55"/>
+        <rect x="24" y="8" width="5" height="17" fill="#000" opacity=".55"/>
+        <path d="M7 5h2v2h-2zM7 7h1v19h-1zM24 7h1v19h-1zM7 7h18v1h-18zM7 25h18v1h-18z" fill="#f2a83b"/>
+        <path d="M6 6h4v1h-3v3h-1zM22 6h4v4h-1v-3h-3zM6 23h1v3h3v1h-4zM25 23h1v4h-4v-1h3z" fill="#ffd28a"/>
+      </symbol>
+
+      <symbol id="i-msg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <path d="M7 4h18v1h2v1h1v2h1v12h-1v2h-1v1h-2v1h-5v1h-2v2h-2v1h-1v-4h-8v-1h-2v-1h-1v-2h-1v-12h1v-2h1v-1h2z" fill="#0a0b0c"/>
+        <path d="M7 5h18v1h2v2h1v12h-1v2h-2v1h-6v1h-2v2h-1v1h-1v-4h-8v-1h-2v-2h-1v-12h1v-2h2z" fill="#e9e6df"/>
+        <path d="M12 9h8v1h1v4h-2v-3h-6v3h-2v-4h1z" fill="#3a3d43"/>
+        <rect x="10" y="14" width="12" height="7" fill="#f2a83b"/>
+        <rect x="15" y="16" width="2" height="3" fill="#1b1204"/>
+      </symbol>
+
+      <symbol id="i-rof" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <rect x="3" y="3" width="26" height="26" fill="#0a0b0c"/>
+        <rect x="4" y="4" width="24" height="24" fill="#2a2c30"/>
+        <rect x="4" y="4" width="24" height="4" fill="#2c5aa6"/>
+        <rect x="6" y="10" width="20" height="4" fill="#121315"/>
+        <rect x="7" y="11" width="1" height="2" fill="#e9e6df"/>
+        <rect x="9" y="11" width="6" height="2" fill="#9b9890"/>
+        <rect x="6" y="16" width="20" height="3" fill="#f2a83b"/>
+        <rect x="7" y="17" width="2" height="1" fill="#1b1204"/>
+        <rect x="10" y="17" width="10" height="1" fill="#1b1204"/>
+        <rect x="7" y="21" width="2" height="1" fill="#9b9890"/>
+        <rect x="10" y="21" width="12" height="1" fill="#9b9890"/>
+        <rect x="7" y="24" width="2" height="1" fill="#9b9890"/>
+        <rect x="10" y="24" width="8" height="1" fill="#9b9890"/>
+      </symbol>
+
+      <symbol id="i-term" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <rect x="2" y="3" width="28" height="21" fill="#4a4d54"/>
+        <rect x="2" y="23" width="28" height="1" fill="#0a0b0c"/>
+        <rect x="29" y="3" width="1" height="21" fill="#0a0b0c"/>
+        <rect x="4" y="5" width="24" height="16" fill="#050506"/>
+        <path d="M6 8h1v1h1v1h1v1h-1v1h-1v1h-1v-1h1v-1h1v-1h-1v-1h-1z" fill="#f2a83b"/>
+        <rect x="10" y="12" width="5" height="1" fill="#f2a83b"/>
+        <rect x="12" y="24" width="8" height="2" fill="#3a3d43"/>
+        <rect x="8" y="26" width="16" height="3" fill="#4a4d54"/>
+        <rect x="8" y="28" width="16" height="1" fill="#0a0b0c"/>
+      </symbol>
+
+      <symbol id="i-txt" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <path d="M6 2h15l6 6v22h-21z" fill="#0a0b0c"/>
+        <path d="M7 3h13v6h6v20h-19z" fill="#e9e6df"/>
+        <path d="M21 4l4 4h-4z" fill="#9b9890"/>
+        <path d="M10 12h12v1h-12zM10 15h12v1h-12zM10 18h9v1h-9zM10 21h12v1h-12zM10 24h7v1h-7z" fill="#6d6b65"/>
+      </symbol>
+
+      <symbol id="i-folder" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <path d="M3 7h10l2 2h14v18h-26z" fill="#0a0b0c"/>
+        <path d="M4 8h8l2 2h14v4h-24z" fill="#b9862a"/>
+        <path d="M4 13h24v13h-24z" fill="#e0a83e"/>
+        <rect x="4" y="13" width="24" height="1" fill="#f6cf7d"/>
+      </symbol>
+
+      <symbol id="i-net" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <path d="M12 3h8v2h3v2h2v2h2v3h1v8h-1v3h-2v2h-2v2h-3v2h-8v-2h-3v-2h-2v-2h-2v-3h-1v-8h1v-3h2v-2h2v-2h3z" fill="#0a0b0c"/>
+        <path d="M12 4h8v2h3v2h2v2h1v2h1v8h-1v2h-1v2h-2v2h-3v2h-8v-2h-3v-2h-2v-2h-1v-2h-1v-8h1v-2h1v-2h2v-2h3z" fill="#2c5aa6"/>
+        <path d="M8 10h6v3h4v4h-3v4h-3v4h-2v-5h-2v-3h-2v-4h2z" fill="#3f8a55"/>
+        <path d="M19 7h3v2h2v3h-3v2h-3v-3h1z" fill="#3f8a55"/>
+        <path d="M20 19h4v2h-1v2h-3z" fill="#3f8a55"/>
+      </symbol>
+
+      <symbol id="i-power" viewBox="0 0 32 32" shape-rendering="crispEdges">
+        <rect x="4" y="4" width="24" height="24" fill="#0a0b0c"/>
+        <rect x="5" y="5" width="22" height="22" fill="#4a4d54"/>
+        <path d="M15 8h2v9h-2z" fill="#f2a83b"/>
+        <path d="M11 11h2v2h-1v6h1v2h6v-2h1v-6h-1v-2h2v2h1v6h-1v2h-1v1h-8v-1h-1v-2h-1v-6h1z" fill="#f2a83b"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="desktop" id="desktop">
+    <h1 class="sr-only">inq.pm — projects by jzyinq</h1>
+    <nav class="icons" aria-label="Projects">
+      <button class="icon" data-open="readme"><svg><use href="#i-txt"/></svg><span>README.txt</span></button>
+      <button class="icon" data-open="croppinq"><svg><use href="#i-cropp"/></svg><span>croppInq</span></button>
+      <button class="icon" data-open="msginq"><svg><use href="#i-msg"/></svg><span>msgInq</span></button>
+      <button class="icon" data-open="rofinq"><svg><use href="#i-rof"/></svg><span>rofInq</span></button>
+      <button class="icon" data-open="tools"><svg><use href="#i-folder"/></svg><span>More tools</span></button>
+      <button class="icon" data-open="terminal"><svg><use href="#i-term"/></svg><span>Terminal</span></button>
+    </nav>
+
+    <div class="watermark" aria-hidden="true"><svg><use href="#i-capsule"/></svg><span>.pm</span></div>
+
+    <div id="windows"></div>
+
+    <!-- Without JavaScript the window contents below are shown as plain sections. -->
+    <noscript><p class="noscript">This desktop needs JavaScript. Projects: <a href="https://cropp.inq.pm">croppInq</a> · <a href="https://msg.inq.pm">msgInq</a> · <a href="https://rof.inq.pm">rofInq</a> · <a href="https://github.com/jzyinq">GitHub</a></p></noscript>
+  </main>
+
+  <footer class="taskbar">
+    <button class="start" id="start" aria-haspopup="menu" aria-expanded="false">
+      <svg><use href="#i-capsule"/></svg><b>Start</b>
+    </button>
+    <div class="tasks" id="tasks" role="toolbar" aria-label="Open windows"></div>
+    <div class="tray"><span class="tray-net" title="Online"><svg><use href="#i-net"/></svg></span><time id="clock">--:--</time></div>
+  </footer>
+
+  <div class="startmenu" id="startmenu" role="menu" hidden>
+    <div class="startmenu-band" aria-hidden="true"><span>inq<b>.pm</b></span></div>
+    <ul>
+      <li><button role="menuitem" data-open="croppinq"><svg><use href="#i-cropp"/></svg>croppInq</button></li>
+      <li><button role="menuitem" data-open="msginq"><svg><use href="#i-msg"/></svg>msgInq</button></li>
+      <li><button role="menuitem" data-open="rofinq"><svg><use href="#i-rof"/></svg>rofInq</button></li>
+      <li><button role="menuitem" data-open="tools"><svg><use href="#i-folder"/></svg>More tools</button></li>
+      <li class="sep" role="separator"></li>
+      <li><button role="menuitem" data-open="terminal"><svg><use href="#i-term"/></svg>Terminal</button></li>
+      <li><button role="menuitem" data-open="readme"><svg><use href="#i-txt"/></svg>README.txt</button></li>
+      <li><a role="menuitem" href="https://github.com/jzyinq"><svg><use href="#i-net"/></svg>github.com/jzyinq</a></li>
+      <li class="sep" role="separator"></li>
+      <li><button role="menuitem" data-action="shutdown"><svg><use href="#i-power"/></svg>Shut Down…</button></li>
+    </ul>
+  </div>
+
+  <div class="shutdown" id="shutdown" hidden><p>It's now safe to close this tab.</p><p class="hint">click anywhere to turn it back on</p></div>
+
+  <!-- Window contents. app.js clones these into windows; data-* sets title, icon and size. -->
+
+  <template id="w-readme" data-title="README.txt — Notepad" data-icon="i-txt" data-w="520" data-h="380">
+    <div class="pane notepad">
+<pre>inq.pm
+======
+
+Small, sharp tools I build for my own desk and share.
+
+Most of them are local-first, start fast and do one
+thing. Each lives in its own repo, with its own page
+on an inq.pm subdomain.
+
+  croppInq   fast, pixel-exact photo cropping
+  msgInq     temporary, end-to-end encrypted group chat
+  rofInq     window switcher and launcher for Linux
+
+Double-click an icon to read more, or open Terminal
+and type `help`.
+
+-- <a href="https://github.com/jzyinq">github.com/jzyinq</a></pre>
+    </div>
+  </template>
+
+  <template id="w-croppinq" data-title="croppInq" data-icon="i-cropp" data-w="560">
+    <div class="pane">
+      <header class="app-head">
+        <svg class="app-icon"><use href="#i-cropp"/></svg>
+        <div>
+          <h2 class="wordmark">cropp<svg><use href="#i-capsule"/></svg></h2>
+          <p>Fast, local photo cropping. Pick a ratio, drag the frame, save. Nothing leaves your machine.</p>
+        </div>
+      </header>
+      <div class="actions">
+        <a class="btn default" href="https://cropp.inq.pm">Visit cropp.inq.pm</a>
+        <a class="btn" href="https://github.com/jzyinq/croppinq">Source</a>
+      </div>
+      <fieldset>
+        <legend>Features</legend>
+        <ul>
+          <li>Pixel-exact crops, no resampling</li>
+          <li>JPEGs saved with the source file's own quantization tables, so quality matches</li>
+          <li>Any ratio: presets, paper and social sizes, or custom like <code>21:9</code></li>
+          <li>Batch queue: paste screenshots, apply one crop to all, save all</li>
+        </ul>
+      </fieldset>
+    </div>
+    <div class="statusbar"><span>Tauri 2 · Rust · Svelte 5</span><span>Windows · Linux</span><span>MIT</span></div>
+  </template>
+
+  <template id="w-msginq" data-title="msgInq" data-icon="i-msg" data-w="560">
+    <div class="pane">
+      <header class="app-head">
+        <svg class="app-icon"><use href="#i-msg"/></svg>
+        <div>
+          <h2 class="wordmark">msg<svg><use href="#i-capsule"/></svg></h2>
+          <p>Temporary, account-free group chat for up to twelve people. One shared link; the room ends when its creator leaves.</p>
+        </div>
+      </header>
+      <div class="actions">
+        <a class="btn default" href="https://msg.inq.pm">Open msg.inq.pm</a>
+        <a class="btn" href="https://github.com/jzyinq/msginq">Source</a>
+      </div>
+      <fieldset>
+        <legend>How it works</legend>
+        <ul>
+          <li>Authenticated, end-to-end encrypted WebRTC data channels</li>
+          <li>All traffic relayed through TURN, so members never see each other's IP</li>
+          <li>Signaling sees only an invite ID; it can't join a room or pose as its creator</li>
+          <li>No accounts, no stored history: tabs keep keys, never messages</li>
+        </ul>
+      </fieldset>
+    </div>
+    <div class="statusbar"><span>TypeScript · WebRTC</span><span>Browser</span><span>self-hosted</span></div>
+  </template>
+
+  <template id="w-rofinq" data-title="rofInq" data-icon="i-rof" data-w="560">
+    <div class="pane">
+      <header class="app-head">
+        <svg class="app-icon"><use href="#i-rof"/></svg>
+        <div>
+          <h2 class="wordmark">rof<svg><use href="#i-capsule"/></svg></h2>
+          <p>A fast window switcher and application launcher for KDE Plasma, GNOME, Sway and Hyprland, themed with CSS.</p>
+        </div>
+      </header>
+      <div class="actions">
+        <a class="btn default" href="https://rof.inq.pm">Visit rof.inq.pm</a>
+        <a class="btn" href="https://github.com/jzyinq/rofinq">Source</a>
+      </div>
+      <fieldset>
+        <legend>Features</legend>
+        <ul>
+          <li>Windows and applications in one list: <code>rofinq window drun</code></li>
+          <li>Any key can do anything, with a legend for the selected row</li>
+          <li>Themes are a few lines of CSS; nine included</li>
+          <li>One 5 MB binary, opens in ~20 ms, no background process</li>
+        </ul>
+      </fieldset>
+    </div>
+    <div class="statusbar"><span>Rust</span><span>Linux · Wayland</span><span>MIT</span></div>
+  </template>
+
+  <template id="w-tools" data-title="C:\inq\tools" data-icon="i-folder" data-w="560" data-h="300">
+    <div class="pane explorer">
+      <table>
+        <thead><tr><th>Name</th><th>What it does</th><th>Lang</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/jzyinq/herdr-bar"><svg><use href="#i-term"/></svg>herdr-bar</a></td><td>Cmd+K fuzzy-jump to any tab, agent, repo or branch in herdr</td><td>Rust</td></tr>
+          <tr><td><a href="https://github.com/jzyinq/gojira"><svg><use href="#i-term"/></svg>gojira</a></td><td>CLI/TUI for adding and updating Jira / Tempo worklogs</td><td>Go</td></tr>
+          <tr><td><a href="https://github.com/jzyinq/gonepassword"><svg><use href="#i-term"/></svg>gonepassword</a></td><td>Wrapper for the 1Password CLI: native app or service account token</td><td>Go</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="statusbar"><span>3 object(s)</span><span>github.com/jzyinq</span></div>
+  </template>
+
+  <template id="w-terminal" data-title="Terminal — inq.sh" data-icon="i-term" data-w="600" data-h="360">
+    <div class="pane term" tabindex="-1">
+      <div class="term-out" aria-live="polite"></div>
+      <label class="term-line"><span class="term-ps">guest@inq.pm:~$</span><input class="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></label>
+    </div>
+  </template>
+</body>
+</html>
