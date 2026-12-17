@@ -150,7 +150,9 @@ fieldset li::marker { color: var(--accent); }
 
 /* Phones: no dragging, windows fill the screen above the taskbar */
 @media (max-width: 640px) {
-  .icons { right: 8px; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 84px); grid-template-rows: none; justify-content: space-around; }
+  .icons { right: 8px; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-template-rows: none; align-content: start; gap: 12px 4px; }
+  .icon { width: auto; min-width: 0; }
+  .icon span { font-size: 12px; overflow-wrap: anywhere; text-align: center; }
   .window, .window.max { inset: 6px !important; width: auto !important; height: auto !important; max-height: none; }
   .window .max-btn { display: none; }
   .task { width: auto; flex: 1; }
