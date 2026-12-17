@@ -1,4 +1,4 @@
-// inq.pm desktop: a tiny window manager plus a toy terminal. No dependencies, no build step.
+// inq.pm desktop: a tiny window manager. No dependencies, no build step.
 'use strict';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -95,7 +95,6 @@ function open(id) {
   layer.append(el);
   tasks.append(task);
   wins.set(id, { el, task });
-  if (id === 'terminal') terminal(el);
   focus(id);
 }
 
@@ -109,7 +108,6 @@ function focus(id) {
     w.task.classList.toggle('active', on);
   }
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-  if (id === 'terminal') $('.term-in', win.el).focus({ preventScroll: true });
 }
 
 function focusTop() {
@@ -199,92 +197,6 @@ const clock = $('#clock');
 function tick() { clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 tick();
 setInterval(tick, 15000);
-
-// Terminal
-const PROJECTS = {
-  croppinq: 'fast, pixel-exact photo cropping        https://cropp.inq.pm',
-  msginq: 'temporary, end-to-end encrypted chat    https://msg.inq.pm',
-  rofinq: 'window switcher + launcher for Linux    https://rof.inq.pm',
-};
-const ALIASES = { cropp: 'croppinq', msg: 'msginq', rof: 'rofinq', readme: 'readme', 'readme.txt': 'readme', tools: 'tools' };
-
-function terminal(win) {
-  const out = $('.term-out', win);
-  const input = $('.term-in', win);
-  const pane = $('.term', win);
-  const history = [];
-  let at = 0;
-
-  const print = (text, cls = '') => {
-    const line = document.createElement('div');
-    if (cls) line.className = cls;
-    line.textContent = text;
-    out.append(line);
-  };
-  const target = (arg) => {
-    const key = (arg || '').toLowerCase().replace(/\/$/, '');
-    return PROJECTS[key] ? key : ALIASES[key];
-  };
-
-  const commands = {
-    help: () => print([
-      'commands:',
-      '  ls                 list projects',
-      '  open <name>        open a project window   (also: cd, or just type its name)',
-      '  cat readme.txt     print the readme',
-      '  github             open github.com/jzyinq',
-      '  whoami, date, uname, clear, exit',
-    ].join('\n')),
-    ls: (arg) => {
-      if (target(arg) === 'tools') return print('herdr-bar/  gojira/  gonepassword/');
-      print(Object.entries(PROJECTS).map(([k, v]) => `${(k + '/').padEnd(11)}${v}`).join('\n') + '\ntools/     herdr-bar, gojira, gonepassword\nREADME.txt');
-    },
-    open: (arg) => {
-      const id = target(arg);
-      if (!id) return print(`open: ${arg || '(nothing)'}: no such project. try ls`);
-      print(`opening ${id}…`, 'ok');
-      open(id);
-    },
-    cat: (arg) => {
-      if (target(arg) !== 'readme') return print(`cat: ${arg || ''}: No such file`);
-      print($('#w-readme').content.textContent.trim());
-    },
-    github: () => { print('→ https://github.com/jzyinq', 'ok'); window.open('https://github.com/jzyinq', '_blank', 'noopener'); },
-    whoami: () => print('guest. the code is by jzyinq.'),
-    date: () => print(new Date().toString()),
-    uname: () => print('inq.pm 95.0.0 static #1 SMP Cloudflare/Pages html/css/js'),
-    echo: (...a) => print(a.join(' ')),
-    clear: () => { out.textContent = ''; },
-    exit: () => close('terminal'),
-    sudo: () => print('guest is not in the sudoers file. This incident will be reported.'),
-    rm: () => print('nice try.'),
-    vim: () => print('you can never leave. (just kidding, this is a web page)'),
-  };
-  commands.cd = commands.open;
-  commands.dir = commands.ls;
-
-  print('inq.sh 1.0 — type `help` to get started', 'dim');
-
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' && at > 0) { input.value = history[--at]; e.preventDefault(); return; }
-    if (e.key === 'ArrowDown') { at = Math.min(at + 1, history.length); input.value = history[at] || ''; return; }
-    if (e.key !== 'Enter') return;
-    const raw = input.value.trim();
-    input.value = '';
-    print(`guest@inq.pm:~$ ${raw}`, 'cmd');
-    if (raw) {
-      history.push(raw);
-      at = history.length;
-      const [cmd, ...args] = raw.split(/\s+/);
-      const name = cmd.toLowerCase();
-      if (commands[name]) commands[name](...args);
-      else if (target(name)) commands.open(name);
-      else print(`${cmd}: command not found. try help`);
-    }
-    pane.scrollTop = pane.scrollHeight;
-  });
-  pane.addEventListener('click', () => { if (!getSelection().toString()) input.focus(); });
-}
 
 // Open what the URL asks for (inq.pm/#rofinq), or the readme on a first visit.
 const first = location.hash.slice(1);

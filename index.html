@@ -49,7 +49,7 @@
       <symbol id="i-rof" viewBox="0 0 32 32" shape-rendering="crispEdges">
         <rect x="3" y="3" width="26" height="26" fill="#0a0b0c"/>
         <rect x="4" y="4" width="24" height="24" fill="#2a2c30"/>
-        <rect x="4" y="4" width="24" height="4" fill="#2c5aa6"/>
+        <rect x="4" y="4" width="24" height="4" fill="#4b5b70"/>
         <rect x="6" y="10" width="20" height="4" fill="#121315"/>
         <rect x="7" y="11" width="1" height="2" fill="#e9e6df"/>
         <rect x="9" y="11" width="6" height="2" fill="#9b9890"/>
@@ -113,7 +113,6 @@
       <button class="icon" data-open="msginq"><svg><use href="#i-msg"/></svg><span>msgInq</span></button>
       <button class="icon" data-open="rofinq"><svg><use href="#i-rof"/></svg><span>rofInq</span></button>
       <button class="icon" data-open="tools"><svg><use href="#i-folder"/></svg><span>More tools</span></button>
-      <button class="icon" data-open="terminal"><svg><use href="#i-term"/></svg><span>Terminal</span></button>
     </nav>
 
     <div class="watermark" aria-hidden="true"><svg><use href="#i-capsule"/></svg><span>.pm</span></div>
@@ -140,7 +139,6 @@
       <li><button role="menuitem" data-open="rofinq"><svg><use href="#i-rof"/></svg>rofInq</button></li>
       <li><button role="menuitem" data-open="tools"><svg><use href="#i-folder"/></svg>More tools</button></li>
       <li class="sep" role="separator"></li>
-      <li><button role="menuitem" data-open="terminal"><svg><use href="#i-term"/></svg>Terminal</button></li>
       <li><button role="menuitem" data-open="readme"><svg><use href="#i-txt"/></svg>README.txt</button></li>
       <li><a role="menuitem" href="https://github.com/jzyinq"><svg><use href="#i-net"/></svg>github.com/jzyinq</a></li>
       <li class="sep" role="separator"></li>
@@ -167,8 +165,7 @@ on an inq.pm subdomain.
   msgInq     temporary, end-to-end encrypted group chat
   rofInq     window switcher and launcher for Linux
 
-Double-click an icon to read more, or open Terminal
-and type `help`.
+Double-click an icon to read more.
 
 -- <a href="https://github.com/jzyinq">github.com/jzyinq</a></pre>
     </div>
@@ -179,7 +176,7 @@ and type `help`.
       <header class="app-head">
         <svg class="app-icon"><use href="#i-cropp"/></svg>
         <div>
-          <h2 class="wordmark">cropp<svg><use href="#i-capsule"/></svg></h2>
+          <h2 class="wordmark"><span class="stem">cropp</span><svg><use href="#i-capsule"/></svg></h2>
           <p>Fast, local photo cropping. Pick a ratio, drag the frame, save. Nothing leaves your machine.</p>
         </div>
       </header>
@@ -205,7 +202,7 @@ and type `help`.
       <header class="app-head">
         <svg class="app-icon"><use href="#i-msg"/></svg>
         <div>
-          <h2 class="wordmark">msg<svg><use href="#i-capsule"/></svg></h2>
+          <h2 class="wordmark"><span class="stem">msg</span><svg><use href="#i-capsule"/></svg></h2>
           <p>Temporary, account-free group chat for up to twelve people. One shared link; the room ends when its creator leaves.</p>
         </div>
       </header>
@@ -231,7 +228,7 @@ and type `help`.
       <header class="app-head">
         <svg class="app-icon"><use href="#i-rof"/></svg>
         <div>
-          <h2 class="wordmark">rof<svg><use href="#i-capsule"/></svg></h2>
+          <h2 class="wordmark"><span class="stem">rof</span><svg><use href="#i-capsule"/></svg></h2>
           <p>A fast window switcher and application launcher for KDE Plasma, GNOME, Sway and Hyprland, themed with CSS.</p>
         </div>
       </header>
@@ -266,11 +263,5 @@ and type `help`.
     <div class="statusbar"><span>3 object(s)</span><span>github.com/jzyinq</span></div>
   </template>
 
-  <template id="w-terminal" data-title="Terminal — inq.sh" data-icon="i-term" data-w="600" data-h="360">
-    <div class="pane term" tabindex="-1">
-      <div class="term-out" aria-live="polite"></div>
-      <label class="term-line"><span class="term-ps">guest@inq.pm:~$</span><input class="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></label>
-    </div>
-  </template>
 </body>
 </html>

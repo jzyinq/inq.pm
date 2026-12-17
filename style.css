@@ -5,7 +5,7 @@
 
 /* "Windows 95, after dark": the classic two-pixel bevels, re-lit for a dark face. */
 :root {
-  --desk: #0f2b2c;
+  --desk: #1f2124;
   --face: #2b2d31;
   --well: #17181b;
   --hi: #5d6068;      /* outer light edge */
@@ -14,11 +14,11 @@
   --lo-2: #030304;    /* outer dark edge */
   --text: #e6e3dc;
   --muted: #9b9890;
-  --title-a: #10306e;
-  --title-b: #2d63b4;
+  --title-a: #2a3340;
+  --title-b: #4b5b70;
   --title-off-a: #3a3c41;
   --title-off-b: #55585e;
-  --select: #2d63b4;
+  --select: #46566b;
   --accent: #f2a83b;
   --link: #8fb8ff;
   --capsule: #f3ecdd;
@@ -45,7 +45,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--well); paddi
 .desktop {
   position: fixed; inset: 0 0 var(--taskbar) 0;
   background:
-    radial-gradient(ellipse at 70% 40%, rgba(45, 99, 180, 0.10), transparent 60%),
+    radial-gradient(ellipse at 70% 40%, rgba(255, 255, 255, 0.035), transparent 60%),
     repeating-conic-gradient(rgba(0, 0, 0, 0.10) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
     var(--desk);
 }
@@ -53,7 +53,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--well); paddi
 .icon { width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; background: none; border: 0; cursor: default; }
 .icon svg { width: 40px; height: 40px; image-rendering: pixelated; }
 .icon span { padding: 1px 4px; color: #fff; text-shadow: 1px 1px 0 #000; font-size: 12.5px; }
-.icon.selected svg { filter: brightness(0.75) sepia(1) hue-rotate(180deg) saturate(3); }
+.icon.selected svg { filter: brightness(0.7) saturate(0.7); }
 .icon.selected span { background: var(--select); text-shadow: none; outline: 1px dotted #fff; }
 
 .watermark { position: absolute; right: 36px; bottom: 28px; display: flex; align-items: flex-end; gap: 2px; opacity: 0.16; pointer-events: none; font: 800 64px/1 'Roboto Slab', Georgia, serif; }
@@ -77,14 +77,15 @@ code { font-family: var(--mono); font-size: 12px; background: var(--well); paddi
 .window-body { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 3px; }
 
 .pane { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; background: var(--face); }
-.pane.notepad, .pane.explorer, .pane.term { background: var(--well); box-shadow: var(--sunken); padding: 10px 12px; }
+.pane.notepad, .pane.explorer { background: var(--well); box-shadow: var(--sunken); padding: 10px 12px; }
 .notepad pre { margin: 0; font: 13px/1.5 var(--mono); white-space: pre-wrap; }
 
 .app-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
 .app-icon { width: 56px; height: 56px; flex: none; }
 .app-head p { margin: 2px 0 0; color: var(--muted); }
 .wordmark { margin: 0; font: 800 26px/1.2 'Roboto Slab', Georgia, serif; white-space: nowrap; }
-.wordmark svg { height: 1.408em; width: 2.15em; vertical-align: -0.424em; margin-left: -0.178em; }
+.wordmark .stem { position: relative; z-index: 1; -webkit-text-stroke: 0.1em var(--face); paint-order: stroke fill; }
+.wordmark svg { position: relative; height: 1.408em; width: auto; aspect-ratio: 314 / 206; vertical-align: -0.424em; margin-left: -0.178em; overflow: visible; }
 .cap { fill: var(--capsule); }
 .let { fill: var(--capsule-letters); }
 
@@ -110,16 +111,6 @@ fieldset li::marker { color: var(--accent); }
 .explorer td:first-child a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .explorer td:first-child a:hover, .explorer td:first-child a:focus { background: var(--select); outline: 1px dotted #fff; }
 .explorer svg { width: 16px; height: 16px; }
-
-/* Terminal */
-.term { font: 13px/1.5 var(--mono); color: #d8d4c8; cursor: text; }
-.term-out { white-space: pre-wrap; }
-.term-out .cmd { color: var(--text); }
-.term-out .ok { color: var(--accent); }
-.term-out .dim { color: #77746d; }
-.term-line { display: flex; gap: 8px; }
-.term-ps { color: var(--accent); white-space: nowrap; }
-.term-in { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; caret-color: var(--accent); }
 
 /* Taskbar */
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--taskbar); display: flex; align-items: center; gap: 6px; padding: 4px 4px 3px; background: var(--face); box-shadow: inset 0 1px var(--hi-2), inset 0 2px var(--hi); z-index: 100000; }
